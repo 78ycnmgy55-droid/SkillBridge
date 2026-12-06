@@ -9,7 +9,8 @@ profile image uploads.
 ## Features
 
 - Account registration, login/logout, learner and mentor roles, profiles, and
-  role-specific dashboards.
+  role-specific dashboards. The `BOTH` role can use both learner and mentor
+  capabilities.
 - Skill/category catalogue, mentor directory, and mentor-managed offerings.
 - Booking requests with mentor accept/reject/complete and learner cancellation
   actions; access is scoped to the relevant participants.
@@ -58,8 +59,10 @@ create. Do not put real credentials in `.env.example` or commit `.env`.
 
 ## Configure PostgreSQL
 
-Create a local role and database in PostgreSQL. The `CREATEDB` role attribute
-lets Django create a separate test database when running the test suite:
+Run these SQL statements in `psql`, connected to your local PostgreSQL server
+as an administrator with permission to create roles and databases. The
+`CREATEDB` role attribute lets Django create a separate test database when
+running the test suite:
 
 ```sql
 CREATE ROLE skillbridge_local LOGIN CREATEDB PASSWORD 'choose-a-local-password';
@@ -79,6 +82,10 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
+The catalogue starts empty. Before mentors can publish offerings, sign in to
+`/admin/` as the administrator you created, add at least one `SkillCategory`,
+then add at least one `Skill` under that category.
+
 ## Run the website and API
 
 Start the local development server:
@@ -93,6 +100,38 @@ Open `http://127.0.0.1:8000/` for the website or
 `http://127.0.0.1:8000/api-auth/login/`. Public catalogue reads include
 categories, skills, and active offerings. Booking, review, and notification
 operations require authentication and enforce role/participant permissions.
+
+The API uses Django REST Framework's `SessionAuthentication` and
+`BasicAuthentication` defaults. Session-authenticated write requests must
+include a valid CSRF token. Use Basic authentication only over HTTPS. There is
+no token-authentication endpoint.
+
+### API endpoint reference
+
+| Endpoint | Methods | Access and behavior |
+| --- | --- | --- |
+| `/api/categories/` | `GET` | Public category list. |
+| `/api/skills/` | `GET` | Public skill list. |
+| `/api/offerings/` | `GET`, `POST` | Public list of active offerings; authenticated mentors can create offerings. |
+| `/api/offerings/<id>/` | `GET` | Public detail for an active offering. |
+| `/api/bookings/` | `GET`, `POST` | Authenticated participants see their own bookings; learners can create bookings. |
+| `/api/bookings/<id>/accept/` | `POST` | The offering's mentor can accept an eligible booking. |
+| `/api/bookings/<id>/reject/` | `POST` | The offering's mentor can reject an eligible booking. |
+| `/api/bookings/<id>/cancel/` | `POST` | The booking learner can cancel an eligible booking. |
+| `/api/bookings/<id>/complete/` | `POST` | The offering's mentor can complete an accepted booking. |
+| `/api/reviews/` | `GET`, `POST` | Authenticated users see relevant reviews; an eligible learner can review a completed booking. |
+| `/api/notifications/` | `GET` | Authenticated users see their own notifications. |
+| `/api/notifications/<id>/read/` | `POST` | Marks the authenticated user's own notification as read. |
+
+There is no offering update or delete API endpoint. Website offering management
+is separate from the API.
+
+Bootstrap CSS and JavaScript are loaded from jsDelivr in the shared template,
+so an internet connection is needed for those CDN assets to load.
+
+Booking availability management, prevention of overlapping sessions, payments,
+email delivery, and external calendar integration are not implemented. Booking
+notifications are in-app records; they do not send email.
 
 ## Redis and Celery notifications
 
@@ -117,16 +156,18 @@ also logged and raised instead of being silently discarded. Celery retries task
 failures, and each booking/status event has a unique key to avoid duplicate
 notifications on retry.
 
-For tests that exercise Celery tasks without a Redis server, the settings
-support these optional `.env` values:
+For optional local eager task execution, these `.env` values make Celery tasks
+run synchronously instead of being sent to a worker:
 
 ```dotenv
 CELERY_TASK_ALWAYS_EAGER=True
 CELERY_TASK_EAGER_PROPAGATES=True
 ```
 
-The normal test suite may also configure eager behavior in its test settings.
-Set these options back to `False` when you want tasks delivered to a running
+The project has no separate test-settings module. Booking API and website test
+classes override the Celery eager settings locally, and the notification task
+tests call `.apply()` directly; these tests do not require a Redis worker. Set
+the optional values back to `False` when you want tasks delivered to a running
 worker.
 
 ## Profile images and media
@@ -155,9 +196,20 @@ python manage.py makemigrations --check --dry-run
 ```
 
 Django's PostgreSQL test runner creates a separate test database. The configured
-database role therefore needs permission to create test databases (the local
-example role has `CREATEDB`). The migration check is a dry run and should report
-no model changes; it does not apply migrations.
+database role therefore needs the PostgreSQL `CREATEDB` attribute. If the role
+you use for the application does not have it, run the suite against a temporary
+in-memory SQLite database instead, without changing the project's normal
+PostgreSQL settings:
+
+```bash
+python -c 'import os; os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings"); import config.settings as project_settings; project_settings.DATABASES["default"] = {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}; import django; django.setup(); from django.core.management import call_command; call_command("test", verbosity=2)'
+```
+
+This command runs tests against an isolated in-memory database; it does not
+change the configured PostgreSQL database. A previous full-suite run using this
+approach reported 62 tests passing. That is a historical result, not a
+guarantee of the current test count or outcome. The migration check is a dry
+run and should report no model changes; it does not apply migrations.
 
 ## Static files
 
@@ -180,10 +232,12 @@ storage. Before deploying to a real HTTPS host:
 
 - Set a unique secret `SECRET_KEY`, `DEBUG=False`, and `ALLOWED_HOSTS` to the
   actual host names through the deployment environment.
-- Configure TLS at the hosting platform or trusted reverse proxy and make the
-  Django production settings enforce HTTPS, secure session/CSRF cookies, and
-  HSTS for that HTTPS host. Do not enable HTTPS redirects or HSTS for local
-  development; HSTS should only be enabled after HTTPS works reliably.
+- The current project settings do not provide production-ready HTTPS, HSTS, or
+  secure-cookie configuration. Configure TLS at the hosting platform or trusted
+  reverse proxy, then add deployment-specific Django configuration for HTTPS
+  redirects, secure session/CSRF cookies, and HSTS. Do not enable HTTPS
+  redirects or HSTS for local development; enable HSTS only after HTTPS works
+  reliably for the production host.
 - Use a persistent PostgreSQL service and production media storage; protect
   database, Redis, and media access credentials.
 - Run migrations and `collectstatic` as part of the deployment process, then
