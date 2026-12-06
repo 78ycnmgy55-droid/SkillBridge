@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}SkillBridge · Find your next mentor{% endblock %}
+{% block content %}
+<section class="hero-panel p-4 p-md-5 mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <p class="text-white-50 text-uppercase small fw-semibold mb-2">A community for learning by doing</p>
+            <h1 class="display-4 fw-bold">Find a mentor. Build a skill. Keep moving.</h1>
+            <p class="lead text-white-50">Discover practical one-to-one sessions with people who love sharing what they know.</p>
+            <a class="btn btn-light btn-lg text-primary fw-semibold me-2" href="{% url 'web-skill-list' %}">Explore skills</a>
+            {% if not user.is_authenticated %}<a class="btn btn-outline-light btn-lg" href="{% url 'register' %}">Join the community</a>{% endif %}
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <div class="display-5 fw-bold">{{ mentor_count }}</div>
+            <div class="text-white-50">mentors ready to share</div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div><p class="text-primary fw-semibold mb-1">Browse by interest</p><h2 class="h3 mb-0">Skill categories</h2></div>
+        <a href="{% url 'web-category-list' %}" class="link-primary">All categories</a>
+    </div>
+    <div class="row g-3">
+        {% for category in categories %}
+            <div class="col-6 col-lg-4"><a class="card card-body h-100 text-decoration-none" href="{% url 'web-category-list' %}"><h3 class="h5 text-dark">{{ category.name }}</h3><span class="small text-secondary">{{ category.skills.count }} skills</span></a></div>
+        {% empty %}<div class="col"><p class="text-secondary">Skill categories are being added. Check back soon.</p></div>{% endfor %}
+    </div>
+</section>
+
+<section>
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div><p class="text-primary fw-semibold mb-1">Learn from the community</p><h2 class="h3 mb-0">Featured offerings</h2></div>
+        <a href="{% url 'web-offering-list' %}" class="link-primary">All offerings</a>
+    </div>
+    <div class="row g-3">
+        {% for offering in offerings %}<div class="col-md-6 col-xl-4">{% include "partials/offering_card.html" %}</div>
+        {% empty %}<div class="col"><p class="text-secondary">No active offerings yet. Mentors can add the first one.</p></div>{% endfor %}
+    </div>
+</section>
+{% endblock %}

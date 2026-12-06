@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Mentors · SkillBridge{% endblock %}
+{% block content %}
+<header class="mb-4"><p class="text-primary fw-semibold mb-1">People who can help</p><h1 class="h2">Meet our mentors</h1><p class="text-secondary">Browse mentor profiles and find someone whose experience fits your goals.</p></header>
+<div class="row g-3">
+    {% for mentor in mentors %}<div class="col-sm-6 col-xl-4"><article class="card h-100"><div class="card-body"><div class="d-flex justify-content-between"><h2 class="h5"><a class="text-decoration-none" href="{% url 'mentor-detail' mentor.username %}">{{ mentor.get_full_name|default:mentor.username }}</a></h2><span class="badge text-bg-light">{{ mentor.get_role_display }}</span></div><p class="text-secondary small">{{ mentor.location|default:"SkillBridge community" }}</p><p>{{ mentor.bio|default:"This mentor is ready to share what they know."|truncatewords:25 }}</p><p class="small text-secondary">{{ mentor.offering_count }} active offering{{ mentor.offering_count|pluralize }}</p><a class="btn btn-outline-primary btn-sm" href="{% url 'mentor-detail' mentor.username %}">View profile</a></div></article></div>
+    {% empty %}<div class="col"><div class="alert alert-info">No mentor profiles are available yet.</div></div>{% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

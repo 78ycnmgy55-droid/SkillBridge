@@ -1,0 +1,84 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="SkillBridge connects learners with experienced mentors.">
+    <title>{% block title %}SkillBridge{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --bridge-ink: #172554; --bridge-accent: #2563eb; --bridge-wash: #f3f6fc; }
+        body { min-height: 100vh; display: flex; flex-direction: column; background: var(--bridge-wash); color: #172033; }
+        main { flex: 1; }
+        .navbar-brand { font-weight: 750; letter-spacing: -.03em; }
+        .hero-panel { background: linear-gradient(120deg, #172554, #2563eb); color: white; border-radius: 1.5rem; }
+        .card { border: 0; box-shadow: 0 .25rem 1rem rgba(23, 37, 84, .07); }
+        .form-text { font-size: .875rem; }
+        footer { background: white; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark" style="background: var(--bridge-ink);">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}">SkillBridge</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteNav" aria-controls="siteNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="siteNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" href="{% url 'web-skill-list' %}">Skills</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'web-category-list' %}">Categories</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'mentor-list' %}">Mentors</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'web-offering-list' %}">Offerings</a></li>
+            </ul>
+            <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                {% if user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'web-booking-list' %}">Bookings</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'web-review-list' %}">Reviews</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'web-notification-list' %}">Notifications</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'profile-edit' %}">Profile</a></li>
+                    {% if user.role == 'MENTOR' or user.role == 'BOTH' %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'web-offering-create' %}">Offer a skill</a></li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <form method="post" action="{% url 'logout' %}" class="m-0">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-light" type="submit">Log out</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Log in</a></li>
+                    <li class="nav-item"><a class="btn btn-sm btn-light text-primary fw-semibold" href="{% url 'register' %}">Join SkillBridge</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4 py-lg-5">
+    {% if messages %}
+        <div aria-live="polite" aria-atomic="true">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="py-4 border-top">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 text-secondary small">
+        <span>SkillBridge — learn together, grow together.</span>
+        <span><a class="link-secondary" href="{% url 'web-skill-list' %}">Explore skills</a> · <a class="link-secondary" href="{% url 'mentor-list' %}">Meet mentors</a></span>
+    </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Something went wrong · SkillBridge{% endblock %}
+{% block content %}
+<section class="text-center py-5">
+    <p class="text-primary fw-semibold">500</p>
+    <h1 class="display-5 fw-bold">We're working on it</h1>
+    <p class="lead text-secondary">An unexpected error occurred. Please try again in a little while.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Back to home</a>
+</section>
+{% endblock %}

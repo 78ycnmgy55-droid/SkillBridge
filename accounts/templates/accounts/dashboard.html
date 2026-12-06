@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load skillbridge_extras %}
+{% block title %}Your dashboard · SkillBridge{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        {% include "partials/profile_avatar.html" with profile_user=user %}
+        <div><p class="text-primary fw-semibold mb-1">Your SkillBridge</p><h1 class="h2 mb-0">Hello, {{ user.first_name|default:user.username }}</h1></div>
+    </div>
+    <a class="btn btn-outline-primary" href="{% url 'profile-edit' %}">Edit profile</a>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><a class="card card-body h-100 text-decoration-none" href="{% url 'web-booking-list' %}"><span class="text-secondary small">Your bookings</span><strong class="h3 text-dark mb-0">{{ booking_count }}</strong></a></div>
+    <div class="col-md-4"><a class="card card-body h-100 text-decoration-none" href="{% url 'web-notification-list' %}"><span class="text-secondary small">Unread notifications</span><strong class="h3 text-dark mb-0">{{ unread_notifications }}</strong></a></div>
+    <div class="col-md-4"><a class="card card-body h-100 text-decoration-none" href="{% url 'web-review-list' %}"><span class="text-secondary small">Reviews</span><strong class="h3 text-dark mb-0">View your feedback</strong></a></div>
+</div>
+<div class="row g-4">
+    {% if user.role == 'LEARNER' or user.role == 'BOTH' %}
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+        <h2 class="h4">Learner space</h2><p class="text-secondary">Track your requests and explore your interests.</p>
+        <a class="btn btn-primary" href="{% url 'learner-dashboard' %}">Open learner dashboard</a>
+    </div></div></div>
+    {% endif %}
+    {% if user.role == 'MENTOR' or user.role == 'BOTH' %}
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+        <h2 class="h4">Mentor space</h2><p class="text-secondary">Manage your offerings and incoming booking requests.</p>
+        <a class="btn btn-primary" href="{% url 'mentor-dashboard' %}">Open mentor dashboard</a>
+        <a class="btn btn-outline-primary" href="{% url 'web-offering-create' %}">Add an offering</a>
+    </div></div></div>
+    {% endif %}
+</div>
+<section class="mt-5"><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h4 mb-0">Recent bookings</h2><a href="{% url 'web-booking-list' %}">See all</a></div>
+    <div class="list-group">
+        {% for booking in recent_bookings %}<a class="list-group-item list-group-item-action d-flex justify-content-between gap-3" href="{% url 'booking-detail' booking.pk %}"><span>{{ booking.offering.skill.name }} · {{ booking.start_time|date:"M j, Y H:i" }}</span><span class="badge text-bg-{{ booking.status|status_badge_class }}">{{ booking.get_status_display }}</span></a>
+        {% empty %}<div class="list-group-item text-secondary">No bookings yet. <a href="{% url 'web-offering-list' %}">Explore mentoring offerings</a>.</div>{% endfor %}
+    </div>
+</section>
+{% endblock %}

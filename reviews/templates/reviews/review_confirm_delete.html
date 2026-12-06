@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Delete review · SkillBridge{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7"><div class="card border-danger"><div class="card-body p-4 p-md-5">
+    <p class="text-danger fw-semibold mb-1">Confirm deletion</p><h1 class="h2">Delete your review?</h1>
+    <p class="text-secondary">Your {{ object.rating }}/5 review for {{ object.booking.offering.skill.name }} will be permanently removed.</p>
+    <form method="post">{% csrf_token %}<button class="btn btn-danger" type="submit">Yes, delete review</button> <a class="btn btn-outline-secondary" href="{% url 'web-review-detail' object.pk %}">Keep review</a></form>
+</div></div></div></div>
+{% endblock %}

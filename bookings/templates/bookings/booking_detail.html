@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load skillbridge_extras %}
+{% block title %}Booking {{ booking.pk }} · SkillBridge{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4"><div><p class="text-primary fw-semibold mb-1">Booking details</p><h1 class="h2">{{ booking.offering.skill.name }} session</h1></div><span class="badge fs-6 text-bg-{{ booking.status|status_badge_class }}">{{ booking.get_status_display }}</span></div>
+<div class="row g-4"><div class="col-lg-8"><div class="card"><div class="card-body p-4"><dl class="row mb-0">
+    <dt class="col-sm-4">Learner</dt><dd class="col-sm-8">{{ booking.learner.get_full_name|default:booking.learner.username }}</dd>
+    <dt class="col-sm-4">Mentor</dt><dd class="col-sm-8"><a href="{% url 'mentor-detail' booking.offering.mentor.username %}">{{ booking.offering.mentor.get_full_name|default:booking.offering.mentor.username }}</a></dd>
+    <dt class="col-sm-4">Offering</dt><dd class="col-sm-8"><a href="{% url 'web-offering-detail' booking.offering.pk %}">{{ booking.offering.skill.name }}</a></dd>
+    <dt class="col-sm-4">Starts</dt><dd class="col-sm-8">{{ booking.start_time|date:"l, F j, Y · H:i" }}</dd>
+    <dt class="col-sm-4">Ends</dt><dd class="col-sm-8">{{ booking.end_time|date:"l, F j, Y · H:i" }}</dd>
+    <dt class="col-sm-4">Message</dt><dd class="col-sm-8">{{ booking.message|default:"No message was included."|linebreaksbr }}</dd>
+</dl></div></div>
+<div class="d-flex flex-wrap gap-2 mt-3">
+    {% if user.pk == booking.offering.mentor_id and booking.status == 'PENDING' %}
+        <form method="post" action="{% url 'booking-action' booking.pk 'accept' %}">{% csrf_token %}<button class="btn btn-success">Accept request</button></form>
+        <form method="post" action="{% url 'booking-action' booking.pk 'reject' %}">{% csrf_token %}<button class="btn btn-outline-danger">Reject request</button></form>
+    {% endif %}
+    {% if user.pk == booking.offering.mentor_id and booking.status == 'ACCEPTED' %}<form method="post" action="{% url 'booking-action' booking.pk 'complete' %}">{% csrf_token %}<button class="btn btn-success">Mark completed</button></form>{% endif %}
+    {% if user.pk == booking.learner_id and booking.status == 'PENDING' %}<a class="btn btn-outline-primary" href="{% url 'booking-edit' booking.pk %}">Edit request</a>{% endif %}
+    {% if user.pk == booking.learner_id and booking.status == 'PENDING' or user.pk == booking.learner_id and booking.status == 'ACCEPTED' %}<form method="post" action="{% url 'booking-action' booking.pk 'cancel' %}">{% csrf_token %}<button class="btn btn-outline-danger">Cancel booking</button></form>{% endif %}
+    {% if user.pk == booking.learner_id and booking.status == 'PENDING' or user.pk == booking.learner_id and booking.status == 'CANCELLED' %}<a class="btn btn-link text-danger" href="{% url 'booking-delete' booking.pk %}">Delete request</a>{% endif %}
+    {% if user.pk == booking.learner_id and booking.status == 'COMPLETED' %}
+        {% if booking.review %}<a class="btn btn-outline-primary" href="{% url 'web-review-detail' booking.review.pk %}">View your review</a>{% else %}<a class="btn btn-primary" href="{% url 'web-review-create' %}?booking={{ booking.pk }}">Write a review</a>{% endif %}
+    {% endif %}
+</div>
+</div><aside class="col-lg-4"><div class="card"><div class="card-body"><h2 class="h5">Need help?</h2><p class="text-secondary">Booking actions are available only to the learner and mentor involved.</p><a href="{% url 'web-booking-list' %}">Back to bookings</a></div></div></aside></div>
+{% endblock %}

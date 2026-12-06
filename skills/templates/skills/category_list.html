@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Skill categories · SkillBridge{% endblock %}
+{% block content %}
+<header class="mb-4"><p class="text-primary fw-semibold mb-1">Explore the catalogue</p><h1 class="h2">Skill categories</h1><p class="text-secondary">Browse related skills by subject area.</p></header>
+<div class="row g-3">
+    {% for category in categories %}<div class="col-md-6 col-xl-4"><article class="card h-100"><div class="card-body"><h2 class="h4">{{ category.name }}</h2><p class="text-secondary">{{ category.description|default:"Discover skills and mentors in this area." }}</p><p class="small">{{ category.skill_count }} skill{{ category.skill_count|pluralize }}</p><div class="d-flex flex-wrap gap-2">{% for skill in category.skills.all %}<a class="badge rounded-pill text-bg-light text-decoration-none" href="{% url 'web-skill-detail' skill.pk %}">{{ skill.name }}</a>{% empty %}<span class="small text-secondary">Skills will be added soon.</span>{% endfor %}</div></div></article></div>
+    {% empty %}<div class="col"><p class="text-secondary">No categories are available yet.</p></div>{% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

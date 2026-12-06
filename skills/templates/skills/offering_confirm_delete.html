@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Delete offering · SkillBridge{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7"><div class="card border-danger"><div class="card-body p-4 p-md-5">
+    <p class="text-danger fw-semibold mb-1">Confirm deletion</p><h1 class="h2">Delete {{ object.skill.name }} offering?</h1>
+    <p class="text-secondary">This cannot be undone. Offerings with booking history are protected and cannot be deleted.</p>
+    <form method="post">{% csrf_token %}<button class="btn btn-danger" type="submit">Yes, delete offering</button> <a class="btn btn-outline-secondary" href="{% url 'web-offering-detail' object.pk %}">Keep offering</a></form>
+</div></div></div></div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Reviews · SkillBridge{% endblock %}
+{% block content %}
+<header class="mb-4"><p class="text-primary fw-semibold mb-1">Session feedback</p><h1 class="h2">Reviews</h1><p class="text-secondary">Reviews you wrote and feedback on sessions you mentored.</p></header>
+<div class="row g-3">{% for review in reviews %}<div class="col-md-6"><article class="card h-100"><div class="card-body"><div class="d-flex justify-content-between"><h2 class="h5"><a href="{% url 'web-review-detail' review.pk %}">{{ review.booking.offering.skill.name }}</a></h2><span class="badge text-bg-primary">{{ review.rating }}/5</span></div><p class="text-secondary small">By {{ review.reviewer.username }} · {{ review.created_at|date:"M j, Y" }}</p><p>{{ review.comment|default:"No written comment."|truncatewords:30 }}</p><a class="btn btn-sm btn-outline-primary" href="{% url 'web-review-detail' review.pk %}">Read review</a></div></article></div>
+{% empty %}<div class="col"><div class="alert alert-info">Reviews connected to your sessions will appear here.</div></div>{% endfor %}</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Review · SkillBridge{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8"><article class="card"><div class="card-body p-4 p-md-5">
+    <p class="text-primary fw-semibold mb-1">Completed session feedback</p><h1 class="h2">{{ review.booking.offering.skill.name }}</h1>
+    <p class="display-6 text-primary">{{ review.rating }}<span class="fs-5 text-secondary"> / 5</span></p>
+    <p class="lead">{{ review.comment|default:"No written comment was added."|linebreaksbr }}</p>
+    <p class="text-secondary">Written by {{ review.reviewer.username }} on {{ review.created_at|date:"F j, Y" }}.</p>
+    <p class="small text-secondary">Session mentor: {{ review.booking.offering.mentor.username }}</p>
+    {% if user.pk == review.reviewer_id %}<a class="btn btn-outline-primary" href="{% url 'web-review-edit' review.pk %}">Edit review</a> <a class="btn btn-outline-danger" href="{% url 'web-review-delete' review.pk %}">Delete review</a>{% endif %}
+    <a class="btn btn-link" href="{% url 'web-review-list' %}">Back to reviews</a>
+</div></article></div></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Delete booking · SkillBridge{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7"><div class="card border-danger"><div class="card-body p-4 p-md-5">
+    <p class="text-danger fw-semibold mb-1">Confirm deletion</p><h1 class="h2">Delete this booking request?</h1>
+    <p class="text-secondary">This removes your {{ object.offering.skill.name }} request. You can delete only pending or cancelled requests that you created.</p>
+    <form method="post">{% csrf_token %}<button class="btn btn-danger" type="submit">Yes, delete request</button> <a class="btn btn-outline-secondary" href="{% url 'booking-detail' object.pk %}">Keep request</a></form>
+</div></div></div></div>
+{% endblock %}

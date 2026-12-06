@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Skill catalogue · SkillBridge{% endblock %}
+{% block content %}
+<header class="mb-4"><p class="text-primary fw-semibold mb-1">What would you like to learn?</p><h1 class="h2">Skill catalogue</h1><p class="text-secondary">Explore skills and see how many active mentors can help.</p></header>
+<div class="row g-3">
+    {% for skill in skills %}<div class="col-sm-6 col-lg-4"><article class="card h-100"><div class="card-body"><span class="badge text-bg-light mb-2">{{ skill.category.name }}</span><h2 class="h5"><a class="text-decoration-none" href="{% url 'web-skill-detail' skill.pk %}">{{ skill.name }}</a></h2><p class="text-secondary">{{ skill.description|default:"Explore practical mentoring sessions for this skill."|truncatewords:22 }}</p><p class="small mb-0">{{ skill.active_offering_count }} active offering{{ skill.active_offering_count|pluralize }}</p></div></article></div>
+    {% empty %}<div class="col"><p class="text-secondary">The skill catalogue is being prepared.</p></div>{% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

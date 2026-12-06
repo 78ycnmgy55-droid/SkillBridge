@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Edit profile · SkillBridge{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8"><div class="card"><div class="card-body p-4 p-md-5">
+    <p class="text-primary fw-semibold mb-1">Your account</p><h1 class="h2">Edit your profile</h1>
+    <p class="text-secondary">Keep your profile current so learners and mentors know who they are connecting with.</p>
+    <div class="d-flex align-items-center gap-3 mb-4">
+        {% include "partials/profile_avatar.html" with profile_user=user %}
+        <p class="text-secondary mb-0">Your current profile image, or an initial if you have not uploaded one yet.</p>
+    </div>
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "partials/form_fields.html" with form=form %}<button class="btn btn-primary" type="submit">Save profile</button></form>
+</div></div></div></div>
+{% endblock %}

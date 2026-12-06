@@ -1,0 +1,5 @@
+{% if profile_user.profile_image %}
+    <img src="{{ profile_user.profile_image.url }}" alt="Profile image for {{ profile_user.get_full_name|default:profile_user.username }}" class="rounded-circle flex-shrink-0" style="width: 4rem; height: 4rem; object-fit: cover;">
+{% else %}
+    <div class="rounded-circle bg-primary-subtle text-primary fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 4rem; height: 4rem;" aria-label="No profile image uploaded">{{ profile_user.get_full_name|default:profile_user.username|first|upper }}</div>
+{% endif %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ skill.name }} · SkillBridge{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'web-skill-list' %}">Skills</a></li><li class="breadcrumb-item"><a href="{% url 'web-category-list' %}">{{ skill.category.name }}</a></li><li class="breadcrumb-item active" aria-current="page">{{ skill.name }}</li></ol></nav>
+<header class="mb-4"><span class="badge text-bg-primary mb-2">{{ skill.category.name }}</span><h1 class="display-6 fw-bold">{{ skill.name }}</h1><p class="lead text-secondary">{{ skill.description|default:"Find a mentor and make progress with this skill." }}</p></header>
+<section><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h3">Available mentors</h2><a href="{% url 'web-offering-list' %}" class="link-primary">Browse all offerings</a></div>
+    <div class="row g-3">{% for offering in offerings %}<div class="col-md-6 col-xl-4">{% include "partials/offering_card.html" %}</div>
+    {% empty %}<p class="text-secondary">There are no active offerings for this skill yet.</p>{% endfor %}</div>
+</section>
+{% endblock %}

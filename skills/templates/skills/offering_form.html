@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit{% else %}Create{% endif %} offering · SkillBridge{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8"><div class="card"><div class="card-body p-4 p-md-5">
+    <p class="text-primary fw-semibold mb-1">Mentor workspace</p><h1 class="h2">{% if object %}Update your offering{% else %}Create a mentoring offering{% endif %}</h1>
+    <p class="text-secondary">Give learners a clear idea of what they can learn and what a session costs.</p>
+    <form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" with form=form %}<button class="btn btn-primary" type="submit">{% if object %}Save changes{% else %}Publish offering{% endif %}</button> <a class="btn btn-link" href="{% if object %}{% url 'web-offering-detail' object.pk %}{% else %}{% url 'web-offering-list' %}{% endif %}">Cancel</a></form>
+</div></div></div></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit review{% else %}Write a review{% endif %} · SkillBridge{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8"><div class="card"><div class="card-body p-4 p-md-5">
+    <p class="text-primary fw-semibold mb-1">Share your experience</p><h1 class="h2">{% if object %}Update your review{% else %}Write a review{% endif %}</h1>
+    <p class="text-secondary">Only the learner who booked a completed session can submit its review.</p>
+    <form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" with form=form %}<button class="btn btn-primary" type="submit">{% if object %}Save review{% else %}Publish review{% endif %}</button> <a class="btn btn-link" href="{% url 'web-review-list' %}">Cancel</a></form>
+</div></div></div></div>
+{% endblock %}

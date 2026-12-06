@@ -1,0 +1,55 @@
+# Local environment variables and secrets. Keep the safe template publishable.
+.env
+.env.*
+!.env.example
+
+# Python bytecode, virtual environments, and test/tool caches.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE and operating-system files.
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local databases, uploads, generated static assets, and logs.
+*.sqlite3
+*.sqlite
+*.db
+media/
+staticfiles/
+*.log
+
+# Private keys, certificates/keystores, and common credential artifacts.
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+.netrc
+.pypirc
+credentials.json
+*-credentials.json
+secrets.json
+*-secret.json
+secrets/
+credentials/
+
+# Build/package output.
+build/
+dist/
+*.egg-info/

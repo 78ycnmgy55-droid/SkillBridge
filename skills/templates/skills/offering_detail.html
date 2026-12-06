@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load skillbridge_extras %}
+{% block title %}{{ offering.skill.name }} mentoring · SkillBridge{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'web-offering-list' %}">Offerings</a></li><li class="breadcrumb-item active" aria-current="page">{{ offering.skill.name }}</li></ol></nav>
+<div class="row g-4"><div class="col-lg-8"><article class="card"><div class="card-body p-4 p-md-5">
+    <span class="badge text-bg-light mb-2">{{ offering.skill.category.name }}</span>
+    <h1 class="display-6 fw-bold">{{ offering.skill.name }} mentoring</h1>
+    {% if not offering.is_active %}<div class="alert alert-warning">This offering is currently hidden from new learners.</div>{% endif %}
+    <p class="lead">{{ offering.description|default:"A personalized one-to-one session focused on your goals." }}</p>
+    <p class="text-secondary">Skill: <a href="{% url 'web-skill-detail' offering.skill.pk %}">{{ offering.skill.name }}</a></p>
+    <p class="text-secondary">Mentor: <a href="{% url 'mentor-detail' offering.mentor.username %}">{{ offering.mentor.get_full_name|default:offering.mentor.username }}</a></p>
+    {% if user.is_authenticated and user.pk == offering.mentor_id %}
+        <a class="btn btn-outline-primary" href="{% url 'web-offering-edit' offering.pk %}">Edit offering</a>
+        {% if not offering.bookings.exists %}<a class="btn btn-outline-danger" href="{% url 'web-offering-delete' offering.pk %}">Delete offering</a>{% else %}<p class="small text-secondary mt-2">An offering with booking history cannot be deleted.</p>{% endif %}
+    {% elif user.is_authenticated and offering.is_active %}
+        {% if user.role == 'LEARNER' or user.role == 'BOTH' %}<a class="btn btn-primary btn-lg" href="{% url 'booking-create' offering.pk %}">Request a session</a>{% endif %}
+    {% elif not user.is_authenticated and offering.is_active %}
+        <a class="btn btn-primary" href="{% url 'login' %}">Log in to request a session</a>
+    {% endif %}
+</div></article></div>
+<aside class="col-lg-4"><div class="card"><div class="card-body"><p class="text-secondary mb-1">Hourly rate</p><p class="display-6 fw-bold text-primary">{{ offering.hourly_rate|currency }}</p><p class="text-secondary">per hour</p><hr><h2 class="h5">About the mentor</h2><p>{{ offering.mentor.bio|default:"Learn directly from an experienced community member."|truncatewords:30 }}</p><a href="{% url 'mentor-detail' offering.mentor.username %}">See full mentor profile</a></div></div></aside></div>
+{% endblock %}

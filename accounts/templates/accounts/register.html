@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Create account · SkillBridge{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8 col-xl-7">
+    <div class="card"><div class="card-body p-4 p-md-5">
+        <p class="text-primary fw-semibold mb-1">Join SkillBridge</p>
+        <h1 class="h2 mb-2">Create your account</h1>
+        <p class="text-secondary mb-4">Choose how you would like to take part. You can update your profile later.</p>
+        <form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" with form=form %}
+            <button class="btn btn-primary btn-lg w-100" type="submit">Create account</button>
+        </form>
+        <p class="text-center text-secondary mt-4 mb-0">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+    </div></div>
+</div></div>
+{% endblock %}

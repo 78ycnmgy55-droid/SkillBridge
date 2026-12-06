@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page not found · SkillBridge{% endblock %}
+{% block content %}
+<section class="text-center py-5">
+    <p class="text-primary fw-semibold">404</p>
+    <h1 class="display-5 fw-bold">We couldn't find that page</h1>
+    <p class="lead text-secondary">The page may have moved, or you may not have permission to view it.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Back to home</a>
+</section>
+{% endblock %}

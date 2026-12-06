@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load skillbridge_extras %}
+{% block title %}Mentor dashboard · SkillBridge{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4"><div class="d-flex align-items-center gap-3">{% include "partials/profile_avatar.html" with profile_user=user %}<div><p class="text-primary fw-semibold mb-1">Mentor dashboard</p><h1 class="h2">Your mentoring workspace</h1></div></div><a class="btn btn-primary" href="{% url 'web-offering-create' %}">Create offering</a></div>
+<section class="card mb-4"><div class="card-body"><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h4 mb-0">Your offerings</h2><a href="{% url 'web-offering-list' %}">Browse public listings</a></div>
+    <div class="row g-3">{% for offering in offerings %}<div class="col-md-6 col-xl-4"><div class="border rounded p-3 h-100"><div class="d-flex justify-content-between"><a class="fw-semibold" href="{% url 'web-offering-detail' offering.pk %}">{{ offering.skill.name }}</a><span class="badge text-bg-{% if offering.is_active %}success{% else %}secondary{% endif %}">{% if offering.is_active %}Active{% else %}Hidden{% endif %}</span></div><p class="small text-secondary mt-2">{{ offering.hourly_rate|currency }}/hour · {{ offering.skill.category.name }}</p><a class="btn btn-sm btn-outline-primary" href="{% url 'web-offering-edit' offering.pk %}">Edit</a></div></div>
+    {% empty %}<div class="col"><p class="text-secondary mb-0">You have not created an offering yet.</p></div>{% endfor %}</div>
+</div></section>
+<section class="card mb-4"><div class="card-body"><h2 class="h4">Incoming bookings</h2><div class="list-group list-group-flush">
+    {% for booking in bookings %}<a class="list-group-item list-group-item-action d-flex justify-content-between" href="{% url 'booking-detail' booking.pk %}"><span>{{ booking.offering.skill.name }} with {{ booking.learner.username }}</span><span class="badge text-bg-{{ booking.status|status_badge_class }}">{{ booking.get_status_display }}</span></a>
+    {% empty %}<p class="text-secondary mb-0">Booking requests from learners will appear here.</p>{% endfor %}
+</div></div></section>
+<section class="card"><div class="card-body"><h2 class="h4">Recent learner reviews</h2>
+    {% for review in reviews %}<p><a href="{% url 'web-review-detail' review.pk %}">{{ review.booking.offering.skill.name }}</a> · {{ review.rating }}/5 from {{ review.reviewer.username }}</p>
+    {% empty %}<p class="text-secondary mb-0">Completed-session reviews will appear here.</p>{% endfor %}
+</div></section>
+{% endblock %}

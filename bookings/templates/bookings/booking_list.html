@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load skillbridge_extras %}
+{% block title %}Your bookings · SkillBridge{% endblock %}
+{% block content %}
+<header class="mb-4"><p class="text-primary fw-semibold mb-1">Your sessions</p><h1 class="h2">Bookings</h1><p class="text-secondary">Requests and sessions where you are the learner or mentor.</p></header>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Skill</th><th>Learner</th><th>Mentor</th><th>Session time</th><th>Status</th></tr></thead><tbody>
+{% for booking in bookings %}<tr><td><a href="{% url 'booking-detail' booking.pk %}">{{ booking.offering.skill.name }}</a></td><td>{{ booking.learner.username }}</td><td><a href="{% url 'mentor-detail' booking.offering.mentor.username %}">{{ booking.offering.mentor.username }}</a></td><td>{{ booking.start_time|date:"M j, Y H:i" }}</td><td><span class="badge text-bg-{{ booking.status|status_badge_class }}">{{ booking.get_status_display }}</span></td></tr>
+{% empty %}<tr><td colspan="5" class="p-4 text-secondary">No bookings to show yet. <a href="{% url 'web-offering-list' %}">Find an offering</a> to request a session.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}
